@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiverse of Us — vinnn × Shreyaaa</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --accent: #4f8dfd;
+      --accent-soft: #c4d9ff;
+      --accent-deep: #1d4ed8;
+      --bg: #020312;
+      --text-main: #f9fafb;
+      --text-soft: #cbd5f5;
+    }
+    body {
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #0b1029 0, #020312 55%, #01010a 100%);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+    ::selection {
+      background: rgba(79,141,253,0.75);
+      color: #0b1120;
+    }
+
+    /* Layout */
+    #app {
+      position:relative;
+      min-height:100vh;
+      display:flex;
+      background: transparent;
+    }
+
+    /* Progress rail */
+    .rail {
+      position:fixed;
+      top:0;
+      left:0;
+      width:72px;
+      height:100vh;
+      padding:20px 18px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:space-between;
+      pointer-events:none;
+      z-index:80;
+    }
+    .rail-track {
+      flex:1;
+      width:2px;
+      background:linear-gradient(to bottom, rgba(148,163,255,0.1), rgba(15,23,42,0.8));
+      border-radius:999px;
+      position:relative;
+      margin-top:18px;
+      margin-bottom:18px;
+      overflow:hidden;
+    }
+    .rail-progress {
+      position:absolute;
+      top:0;
+      left:0;
+      width:100%;
+      height:0;
+      background:linear-gradient(to bottom, var(--accent), #38bdf8);
+      box-shadow:0 0 22px rgba(56,189,248,0.6);
+      border-radius:999px;
+    }
+    .rail-label {
+      writing-mode:vertical-rl;
+      text-orientation:mixed;
+      font-size:0.7rem;
+      letter-spacing:0.2em;
+      text-transform:uppercase;
+      opacity:0.65;
+    }
+    .rail-dots {
+      display:flex;
+      flex-direction:column;
+      gap:9px;
+      margin-bottom:4px;
+    }
+    .rail-dot {
+      width:7px;
+      height:7px;
+      border-radius:999px;
+      background:rgba(148,163,255,0.35);
+      box-shadow:0 0 0 0 transparent;
+      transition:0.2s;
+    }
+    .rail-dot.active {
+      background:#f9fafb;
+      box-shadow:0 0 10px rgba(248,250,252,0.9);
+      transform:scale(1.15);
+    }
+
+    /* Main scroll container */
+    .scroll-container {
+      margin-left:72px;
+      height:100vh;
+      overflow-y:auto;
+      scroll-snap-type:y mandatory;
+      scroll-behavior:smooth;
+      position:relative;
+    }
+    section.universe {
+      position:relative;
+      min-height:100vh;
+      scroll-snap-align:start;
+      padding:40px clamp(22px, 4vw, 50px);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+
+    /* Floating background shapes */
+    .bg-orbit {
+      position:absolute;
+      border-radius:999px;
+      background: radial-gradient(circle at 30% 10%, rgba(148,163,255,0.9), transparent 60%);
+      filter:blur(6px);
+      opacity:0.25;
+      pointer-events:none;
+    }
+    .bg-orbit.one {
+      width:420px; height:420px;
+      top:-140px; right:-40px;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+    .bg-orbit.two {
+      width:360px; height:360px;
+      bottom:-120px; left:4%;
+      animation: drift 22s ease-in-out infinite alternate-reverse;
+    }
+    .bg-orbit.three {
+      width:520px; height:520px;
+      bottom:-240px; right:5%;
+      animation: drift 26s ease-in-out infinite;
+    }
+    @keyframes drift {
+      0%   { transform:translate3d(0,0,0) scale(1); }
+      50%  { transform:translate3d(-20px,10px,0) scale(1.04); }
+      100% { transform:translate3d(10px,-30px,0) scale(1.06); }
+    }
+
+    /* Extra animations for tree */
+    @keyframes canopyFloat {
+      0%,100% { transform:translateY(0); }
+      50% { transform:translateY(-6px); }
+    }
+    @keyframes leafPulse {
+      0%,100% { transform:translateY(-2px); }
+      50% { transform:translateY(-5px); }
+    }
+
+    /* Intro overlay */
+    .intro {
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:radial-gradient(circle at top, #0b1120 0, #020312 50%, #000 100%);
+      z-index:120;
+      transition:opacity 0.9s ease, visibility 0.9s ease;
+    }
+    .intro.hidden {
+      opacity:0;
+      visibility:hidden;
+    }
+    .intro-card {
+      max-width:520px;
+      width:100%;
+      padding:28px 24px 26px;
+      border-radius:26px;
+      background:radial-gradient(circle at top left, rgba(148,163,255,0.2), transparent 55%), rgba(15,23,42,0.92);
+      border:1px solid rgba(148,163,255,0.5);
+      box-shadow:0 32px 80px rgba(15,23,42,0.95);
+      text-align:center;
+      backdrop-filter:blur(18px);
+    }
+    .intro-chip {
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      padding:7px 14px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,255,0.5);
+      background:rgba(15,23,42,0.8);
+      font-size:0.7rem;
+      text-transform:uppercase;
+      letter-spacing:0.14em;
+      margin-bottom:14px;
+    }
+    .intro-chip-dot {
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:var(--accent);
+      box-shadow:0 0 12px rgba(59,130,246,0.8);
+    }
+    .intro-title {
+      font-family:"Playfair Display", serif;
+      font-size:1.9rem;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      margin-bottom:6px;
+    }
+    .intro-pair {
+      font-size:0.9rem;
+      opacity:0.8;
+      margin-bottom:10px;
+    }
+    .intro-text {
+      font-size:0.85rem;
+      opacity:0.8;
+      line-height:1.7;
+      margin-bottom:18px;
+    }
+    .intro-btn {
+      margin-top:10px;
+      padding:10px 22px;
+      border-radius:999px;
+      border:none;
+      background:linear-gradient(to right, var(--accent), #38bdf8);
+      color:#020617;
+      font-size:0.85rem;
+      font-weight:600;
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+      cursor:pointer;
+      box-shadow:0 16px 40px rgba(56,189,248,0.5);
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+    .intro-btn:hover {
+      transform:translateY(-2px);
+      box-shadow:0 22px 60px rgba(59,130,246,0.75);
+    }
+
+    /* Universe content */
+    .universe-inner {
+      max-width:1060px;
+      width:100%;
+      display:grid;
+      grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
+      gap:38px;
+      align-items:center;
+      position:relative;
+      z-index:5;
+    }
+    @media (max-width:900px) {
+      .universe-inner {
+        grid-template-columns:1fr;
+        text-align:center;
+      }
+    }
+
+    .universe-meta {
+      font-size:0.75rem;
+      letter-spacing:0.16em;
+      text-transform:uppercase;
+      color:rgba(191,219,254,0.9);
+      margin-bottom:10px;
+    }
+    .universe-title {
+      font-family:"Playfair Display", serif;
+      font-size: clamp(2.1rem, 3.9vw, 2.8rem);
+      letter-spacing:0.06em;
+      text-transform:uppercase;
+    }
+    .universe-sub {
+      font-size:0.95rem;
+      opacity:0.8;
+      margin-top:8px;
+    }
+    .universe-body {
+      font-size:0.95rem;
+      line-height:1.8;
+      margin-top:18px;
+      color:var(--text-soft);
+    }
+    .universe-body strong {
+      color:#e5edff;
+      font-weight:600;
+    }
+
+    .chip-row {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:16px;
+    }
+    .chip {
+      font-size:0.72rem;
+      padding:5px 11px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,255,0.7);
+      background:rgba(15,23,42,0.72);
+      color:#e5edff;
+    }
+
+    .btn-row {
+      margin-top:22px;
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      justify-content:flex-start;
+    }
+    @media (max-width:900px) {
+      .btn-row { justify-content:center; }
+    }
+    .btn {
+      border:none;
+      outline:none;
+      padding:9px 19px;
+      border-radius:999px;
+      font-size:0.83rem;
+      font-weight:600;
+      cursor:pointer;
+      transition: transform .16s ease, box-shadow .16s ease, background .2s;
+      letter-spacing:0.06em;
+    }
+    .btn-primary {
+      background:linear-gradient(to right, var(--accent), #38bdf8);
+      color:#020617;
+      box-shadow:0 14px 36px rgba(56,189,248,0.55);
+      text-transform:uppercase;
+    }
+    .btn-primary:hover {
+      transform:translateY(-2px);
+      box-shadow:0 18px 44px rgba(37,99,235,0.8);
+    }
+    .btn-ghost {
+      background:rgba(15,23,42,0.82);
+      color:var(--text-soft);
+      border:1px solid rgba(148,163,255,0.4);
+    }
+    .btn-ghost:hover {
+      transform:translateY(-1px);
+      box-shadow:0 10px 26px rgba(15,23,42,0.9);
+    }
+
+    /* Visual side cards */
+    .visual-card {
+      position:relative;
+      border-radius:26px;
+      padding:18px;
+      background:radial-gradient(circle at top left, rgba(148,163,255,0.24), transparent 62%), rgba(15,23,42,0.88);
+      border:1px solid rgba(148,163,255,0.45);
+      box-shadow:0 30px 80px rgba(15,23,42,0.95);
+      overflow:hidden;
+    }
+    .visual-label {
+      font-size:0.7rem;
+      text-transform:uppercase;
+      letter-spacing:0.18em;
+      opacity:0.7;
+      margin-bottom:6px;
+    }
+    .pixel-panel,
+    .dream-panel,
+    .neon-panel,
+    .minimal-panel,
+    .real-panel {
+      border-radius:20px;
+      overflow:hidden;
+      position:relative;
+    }
+    .pixel-panel {
+      padding:18px 16px;
+      background:radial-gradient(circle at 10% 0%, var(--accent-soft) 0%, #020617 55%, #000 100%);
+      font-family:monospace;
+      color:#e5edff;
+      font-size:0.85rem;
+    }
+    .pixel-grid {
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap:6px;
+      margin-top:8px;
+      font-size:0.75rem;
+      text-align:center;
+    }
+    .pixel-cell {
+      padding:6px 0;
+      background:rgba(15,23,42,0.7);
+      border-radius:5px;
+    }
+    .pixel-heart {
+      font-size:1.8rem;
+      text-shadow:0 0 10px rgba(248,250,252,0.9);
+    }
+
+    .dream-panel {
+      height:240px;
+      background:radial-gradient(circle at 20% 0%, #e5f2ff 0%, #c7ddff 34%, #b0ceff 60%, #88a9ff 100%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .dream-inner {
+      max-width:80%;
+      text-align:center;
+      color:#132341;
+    }
+    .dream-inner-title {
+      font-family:"Playfair Display", serif;
+      font-size:1.2rem;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      margin-bottom:5px;
+    }
+    .dream-inner-line {
+      font-size:0.85rem;
+      opacity:0.8;
+    }
+
+    .neon-panel {
+      height:240px;
+      background:
+        radial-gradient(circle at 0 0, #00fff2 0%, transparent 40%),
+        radial-gradient(circle at 100% 100%, #4f8dfd 0%, transparent 45%),
+        radial-gradient(circle at 50% 120%, #1e40af 0%, transparent 50%),
+        #020014;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+    }
+    .neon-inner-title {
+      font-size:1.2rem;
+      letter-spacing:0.28em;
+      text-transform:uppercase;
+      margin-bottom:8px;
+      color:#e5edff;
+    }
+    .neon-inner-sub {
+      font-size:0.78rem;
+      opacity:0.8;
+      max-width:80%;
+      margin:0 auto;
+    }
+
+    .minimal-panel {
+      height:240px;
+      background:#f9fafb;
+      color:#111827;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+      text-align:center;
+      gap:10px;
+    }
+    .minimal-main {
+      font-family:"Playfair Display", serif;
+      font-size:1.15rem;
+    }
+    .minimal-sub {
+      font-size:0.85rem;
+      opacity:0.7;
+    }
+
+    .real-panel {
+      background:#020617;
+      padding:0;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .real-main-img {
+      position:relative;
+      border-radius:20px;
+      overflow:hidden;
+      height:230px;
+    }
+    .real-main-img img {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      filter:saturate(1.1);
+      transform:scale(1.02);
+    }
+    .real-main-caption {
+      position:absolute;
+      left:16px;
+      bottom:14px;
+      font-size:0.78rem;
+      padding:5px 11px;
+      border-radius:999px;
+      background:rgba(15,23,42,0.82);
+      border:1px solid rgba(148,163,255,0.7);
+    }
+    .real-strip {
+      display:flex;
+      gap:8px;
+      overflow-x:auto;
+      padding:0 8px 10px;
+    }
+    .real-strip img {
+      width:84px;
+      height:110px;
+      object-fit:cover;
+      border-radius:14px;
+      flex-shrink:0;
+      box-shadow:0 12px 24px rgba(15,23,42,0.9);
+    }
+
+    canvas.particles {
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+      filter:blur(0.4px);
+      opacity:0.55;
+    }
+
+    /* Background color per universe */
+    #u1 { background:radial-gradient(circle at top, #0b1120 0, #020312 60%, #020012 100%); }
+    #u2 { background:radial-gradient(circle at top, #dbeafe 0, #bfdbfe 40%, #93c5fd 80%, #1e3a8a 100%); }
+    #u3 { background:radial-gradient(circle at top, #111827 0, #020617 45%, #020012 85%, #000 100%); }
+    #u4 { background:radial-gradient(circle at top, #f1f5f9 0, #e5e7eb 40%, #cbd5f5 80%, #94a3b8 100%); }
+    #u5 { background:radial-gradient(circle at top, #e0f2fe 0, #dbeafe 40%, #bfdbfe 80%, #93c5fd 100%); }
+
+    /* Reveal animation */
+    .reveal {
+      opacity:0;
+      transform:translateY(26px) scale(0.985);
+      transition:opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity:1;
+      transform:translateY(0) scale(1);
+    }
+
+    /* Final Tree Overlay */
+    #finalPanel {
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:rgba(15,23,42,0.88);
+      z-index:140;
+      opacity:0;
+      pointer-events:none;
+      transition:opacity 0.45s ease;
+      padding:16px;
+      overflow-y:auto;
+    }
+    #finalPanel.active {
+      opacity:1;
+      pointer-events:auto;
+    }
+    .tree-shell {
+      max-width:640px;
+      width:100%;
+      max-height:90vh;
+      margin:24px 0;
+      border-radius:30px;
+      padding:24px 24px 26px;
+      background:
+        radial-gradient(circle at top left, rgba(96,165,250,0.3), transparent 60%),
+        radial-gradient(circle at bottom right, rgba(59,130,246,0.35), transparent 65%),
+        rgba(15,23,42,0.97);
+      border:1px solid rgba(129,140,248,0.9);
+      box-shadow:0 36px 100px rgba(15,23,42,0.95);
+      position:relative;
+      overflow-y:auto;
+      overflow-x:hidden;
+    }
+    .tree-shell::before {
+      content:"";
+      position:absolute;
+      inset:-20%;
+      background:
+        radial-gradient(circle at 10% 0, rgba(191,219,254,0.25), transparent 60%),
+        radial-gradient(circle at 90% 100%, rgba(147,197,253,0.2), transparent 60%);
+      opacity:0.8;
+      pointer-events:none;
+    }
+    /* Fix low-contrast text on Universe 04 (soft white/blue background) */
+#u4 .universe-meta {
+  color:#1e293b;
+  opacity:0.9;
+}
+
+#u4 .universe-title {
+  color:#0f172a;
+}
+
+#u4 .universe-sub {
+  color:#111827;
+  opacity:0.95;
+}
+
+#u4 .universe-body {
+  color:#1f2937;
+  opacity:0.98;
+}
+
+#u4 .chip {
+  background:rgba(15,23,42,0.08);
+  border-color:rgba(30,64,175,0.45);
+  color:#1e293b;
+}
+
+    .tree-inner {
+      position:relative;
+      z-index:2;
+    }
+    .tree-header {
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:14px;
+    }
+    .tree-pill {
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:5px 12px;
+      border-radius:999px;
+      border:1px solid rgba(129,140,248,0.9);
+      background:rgba(15,23,42,0.9);
+      font-size:0.72rem;
+      letter-spacing:0.14em;
+      text-transform:uppercase;
+    }
+    .tree-pill-dot {
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:#bfdbfe;
+      box-shadow:0 0 10px rgba(191,219,254,1);
+    }
+    .tree-title {
+      font-family:"Playfair Display", serif;
+      font-size:1.4rem;
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+      margin-top:8px;
+    }
+    .tree-sub {
+      font-size:0.83rem;
+      opacity:0.8;
+      max-width:380px;
+      margin-top:4px;
+    }
+    .tree-mark {
+      font-size:0.9rem;
+      opacity:0.82;
+      text-align:right;
+    }
+
+    .tree-layout {
+      display:grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap:18px;
+      margin-top:16px;
+    }
+    @media (max-width:720px) {
+      .tree-layout {
+        grid-template-columns:1fr;
+      }
+      .tree-mark { text-align:left; margin-top:10px; }
+    }
+
+    /* 🔧 UPDATED: tree-graphic block */
+    .tree-graphic {
+      position:relative;
+      height:260px; /* fixed height so canopy + trunk always visible */
+      border-radius:22px;
+      background:
+        radial-gradient(circle at top, rgba(191,219,254,0.3), transparent 60%),
+        rgba(15,23,42,0.9);
+      border:1px solid rgba(148,163,255,0.8);
+      overflow:hidden;
+      padding:18px 16px 16px;
+    }
+    .tree-trunk {
+      position:absolute;
+      bottom:-10px;
+      left:50%;
+      width:14px;
+      height:140px;
+      transform:translateX(-50%);
+      background:linear-gradient(to bottom, #1e293b, #020617);
+      border-radius:999px;
+    }
+    .tree-base {
+      position:absolute;
+      bottom:-30px;
+      left:50%;
+      width:220px;
+      height:80px;
+      transform:translateX(-50%);
+      background:radial-gradient(circle at center, #020617 0, #020617 40%, transparent 70%);
+      filter:blur(4px);
+      opacity:0.95;
+    }
+    .tree-canopy-circle {
+      position:absolute;
+      width:120px;
+      height:120px;
+      border-radius:999px;
+      background:radial-gradient(circle at 30% 10%, #bfdbfe 0, #60a5fa 35%, #1d4ed8 100%);
+      opacity:0.85;
+      border:1px solid rgba(191,219,254,0.8);
+      animation: canopyFloat 8s ease-in-out infinite;
+    }
+    .leaf-badge {
+      position:absolute;
+      min-width:104px;
+      padding:5px 9px;
+      border-radius:999px;
+      background:rgba(15,23,42,0.96);
+      border:1px solid rgba(191,219,254,0.7);
+      font-size:0.74rem;
+      white-space:nowrap;
+    }
+
+    .tree-leaves-grid {
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0,1fr));
+      gap:10px;
+      margin-top:4px;
+    }
+    @media (max-width:720px) {
+      .tree-leaves-grid { grid-template-columns:1fr; }
+    }
+    .leaf {
+      border-radius:18px;
+      border:1px solid rgba(191,219,254,0.7);
+      background:rgba(15,23,42,0.9);
+      padding:9px 11px;
+      font-size:0.8rem;
+      font-weight:500;
+      cursor:pointer;
+      position:relative;
+      overflow:hidden;
+      transition:background .22s ease, transform .18s ease, box-shadow .18s ease;
+    }
+    .leaf span {
+      display:block;
+      opacity:0.3;
+    }
+    .leaf.open span {
+      opacity:1;
+    }
+    .leaf::after {
+      content:"";
+      position:absolute;
+      inset:0;
+      background:radial-gradient(circle at top left, rgba(191,219,254,0.18), transparent 55%);
+      opacity:0;
+      transition:opacity .22s ease;
+    }
+    .leaf.open {
+      background:rgba(15,23,42,1);
+      box-shadow:0 12px 32px rgba(30,64,175,0.9);
+      transform:translateY(-2px);
+      animation: leafPulse 1.6s ease-in-out infinite;
+    }
+    .leaf.open::after {
+      opacity:1;
+    }
+
+    .tree-footer {
+      margin-top:16px;
+      font-size:0.9rem;
+      opacity:0.9;
+    }
+    .tree-footer strong {
+      color:#e5edff;
+    }
+
+    .close-btn {
+      margin-top:18px;
+      padding:8px 18px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,255,0.8);
+      background:rgba(15,23,42,0.96);
+      color:#e5edff;
+      font-size:0.8rem;
+      font-weight:600;
+      cursor:pointer;
+      float:right;
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+    }
+    .close-btn:hover {
+      box-shadow:0 16px 40px rgba(15,23,42,0.95);
+    }
+
+    @media (max-width:768px) {
+      .rail { display:none; }
+      .scroll-container { margin-left:0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- hidden background music -->
+<audio id="bgMusic" src="bgmusic.mp3" preload="auto"></audio>
+
+<div id="app">
+  <!-- Left progress rail -->
+  <div class="rail">
+    <div class="rail-label">MULTIVERSE · STORYLINE</div>
+    <div class="rail-track">
+      <div class="rail-progress" id="railProgress"></div>
+    </div>
+    <div class="rail-dots">
+      <div class="rail-dot" data-step="0"></div>
+      <div class="rail-dot" data-step="1"></div>
+      <div class="rail-dot" data-step="2"></div>
+      <div class="rail-dot" data-step="3"></div>
+      <div class="rail-dot" data-step="4"></div>
+    </div>
+  </div>
+
+  <!-- Intro overlay -->
+  <div class="intro" id="intro">
+    <div class="intro-card">
+      <div class="intro-chip">
+        <div class="intro-chip-dot"></div>
+        <span>Personal Universe · For Anukasthaaa</span>
+      </div>
+      <div class="intro-title">MULTIVERSE OF US</div>
+      <div class="intro-pair">vinnn × Shreyaaa</div>
+      <div class="intro-text">
+        This isn’t just a page.<br/>
+        It’s five universes of how I see you:<br/>
+        the follower who became my favorite person,<br/>
+        the chaos that feels like home,<br/>
+        and the future I want to grow old in — as kids, together.
+      </div>
+      <button class="intro-btn" id="startBtn">ENTER OUR MULTIVERSE</button>
+    </div>
+  </div>
+
+  <!-- Main scroll area -->
+  <div class="scroll-container" id="scroller">
+    <!-- U1 -->
+    <section class="universe" id="u1">
+      <canvas class="particles" data-color="rgba(148,163,255,0.9)"></canvas>
+      <div class="bg-orbit one"></div>
+      <div class="bg-orbit two"></div>
+      <div class="universe-inner reveal">
+        <div>
+          <div class="universe-meta">UNIVERSE 01 · SNAPCHAT REALM</div>
+          <div class="universe-title">Follower to Favorite</div>
+          <div class="universe-sub">
+            From “random lens creator” to “the only person I want to send everything to”.
+          </div>
+          <div class="universe-body">
+            Once upon a snap, there was a girl named <strong>Anukasthaaa</strong>  
+            who followed this filter guy. Somewhere between streaks, filters  
+            and little conversations, she quietly turned into <strong>my Shreyaaa</strong>.
+            <br/><br/>
+            Official since <strong>30 July 2025</strong>, but our hearts  
+            have low-key been synced for like <strong>2.5 years</strong>.
+          </div>
+          <div class="chip-row">
+            <div class="chip">snapchat follower</div>
+            <div class="chip">lens creator × lover</div>
+            <div class="chip">“this feels different” energy</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="toU2">CONTINUE STORY</button>
+            <button class="btn btn-ghost">remember how this started</button>
+          </div>
+        </div>
+        <div class="visual-card">
+          <div class="visual-label">console log: destiny()</div>
+          <div class="pixel-panel">
+            <div class="pixel-heart">♥ ♥</div>
+            <div style="margin-top:6px;">PLAYER 1: vinnn</div>
+            <div>PLAYER 2: sreyaaa</div>
+            <div class="pixel-grid">
+              <div class="pixel-cell">SNAP</div>
+              <div class="pixel-cell">FILTERS</div>
+              <div class="pixel-cell">INSIDE JOKES</div>
+              <div class="pixel-cell">US</div>
+            </div>
+            <div style="margin-top:8px; font-size:0.74rem; opacity:0.8;">
+              [SYSTEM]: new save file created → “multiverse_of_us”.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- U2 -->
+    <section class="universe" id="u2">
+      <canvas class="particles" data-color="rgba(59,130,246,0.9)"></canvas>
+      <div class="bg-orbit two"></div>
+      <div class="bg-orbit three"></div>
+      <div class="universe-inner reveal">
+        <div>
+          <div class="universe-meta">UNIVERSE 02 · DATE DREAMSCAPE</div>
+          <div class="universe-title">Main Character Dates</div>
+          <div class="universe-sub">
+            Every time we meet, it feels less like “going out” and more like a new episode.
+          </div>
+          <div class="universe-body">
+            Our dates aren’t normal days. They’re warm air,  
+            shared food, stupid jokes and that one look where I realize:  
+            <strong>“yeah, this is my home now.”</strong>
+            <br/><br/>
+            From you gifting me that phone cover,  
+            to me slipping a ring onto your finger —  
+            tiny objects, but they hold entire universes of feeling.
+          </div>
+          <div class="chip-row">
+            <div class="chip">phone cover from you</div>
+            <div class="chip">ring from me</div>
+            <div class="chip">“love ya” moment bookmarked</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="toU3">TO THE NEXT UNIVERSE</button>
+            <button class="btn btn-ghost">replay our dates in my head</button>
+          </div>
+        </div>
+        <div class="visual-card">
+          <div class="visual-label">scene selection · favourite</div>
+          <div class="dream-panel">
+            <div class="dream-inner">
+              <div class="dream-inner-title">“LOVE YA”</div>
+              <div class="dream-inner-line">
+                The first time you said it out loud,<br/>
+                my brain just… froze everything else.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- U3 -->
+    <section class="universe" id="u3">
+      <canvas class="particles" data-color="rgba(56,189,248,0.95)"></canvas>
+      <div class="bg-orbit one"></div>
+      <div class="bg-orbit three"></div>
+      <div class="universe-inner reveal">
+        <div>
+          <div class="universe-meta">UNIVERSE 03 · CHAOTIC NEON CITY</div>
+          <div class="universe-title">Beautiful Chaos</div>
+          <div class="universe-sub">
+            You are loud, bright, messy, dramatic… and somehow my calm lives inside that.
+          </div>
+          <div class="universe-body">
+            You’re chaotic in the best way. The kind of chaos that makes life fun.  
+            Messages, calls, rants, random stories — you light up my day  
+            in a way notifications never did before.
+            <br/><br/>
+            When you call me your <strong>cutuuu</strong> and <strong>pyaruuu</strong>,  
+            it’s over. Heart: gone. Replaced with one that only beats for you.
+          </div>
+          <div class="chip-row">
+            <div class="chip">certified chaotic princess</div>
+            <div class="chip">blue-loving cat mom</div>
+            <div class="chip">vinnn’s favorite distraction</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="toU4">SWITCH TO SOFT MODE</button>
+            <button class="btn btn-ghost">chaos.exe but it’s you</button>
+          </div>
+        </div>
+        <div class="visual-card">
+          <div class="visual-label">signal in the noise</div>
+          <div class="neon-panel">
+            <div>
+              <div class="neon-inner-title">S R E Y A A A</div>
+              <div class="neon-inner-sub">
+                Millions of lights, thousands of signs,  
+                and somehow my eyes always end up only looking for yours.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- U4 -->
+    <section class="universe" id="u4">
+      <canvas class="particles" data-color="rgba(15,23,42,0.7)"></canvas>
+      <div class="bg-orbit two"></div>
+      <div class="universe-inner reveal">
+        <div>
+          <div class="universe-meta">UNIVERSE 04 · MINIMAL VERSE</div>
+          <div class="universe-title">Soft Languages</div>
+          <div class="universe-sub">
+            Not the dramatic moments — the quiet ones. The little proofs.
+          </div>
+          <div class="universe-body">
+            I love everything about you: the way you love me,  
+            how you take care of me without even trying,  
+            how you say you love me like it’s the simplest truth.
+            <br/><br/>
+            Every “are you okay?”, “did you eat?”,  
+            and “text me when you reach” from you  
+            hits harder than any poem would.
+          </div>
+          <div class="chip-row">
+            <div class="chip">soft “love ya”s</div>
+            <div class="chip">unintentional caretaking</div>
+            <div class="chip">simple words, huge comfort</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="toU5">FINAL UNIVERSE</button>
+            <button class="btn btn-ghost">tiny texts, huge impact</button>
+          </div>
+        </div>
+        <div class="visual-card">
+          <div class="visual-label">your favourite voice lines</div>
+          <div class="minimal-panel">
+            <div class="minimal-main">“my cutuuu, my pyaruuu”</div>
+            <div class="minimal-sub">
+              top tier love language.<br/>
+              10/10 would replay in my head forever.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- U5 -->
+    <section class="universe" id="u5">
+      <canvas class="particles" data-color="rgba(37,99,235,0.9)"></canvas>
+      <div class="bg-orbit one"></div>
+      <div class="bg-orbit three"></div>
+      <div class="universe-inner reveal">
+        <div>
+          <div class="universe-meta">UNIVERSE 05 · OUR REALITY</div>
+          <div class="universe-title">The Timeline That Matters</div>
+          <div class="universe-sub">
+            Me, you, and a tiny chaotic cat named Chintu… in the only universe I care about.
+          </div>
+          <div class="universe-body">
+            Here it’s simple math: <strong>vinnn + Shreyaaa + Chintu</strong>  
+            = the best version of reality I can think of.
+            <br/><br/>
+            We’ve been “official” for 4 months,  
+            but it genuinely feels like our hearts have been  
+            holding each other for years.  
+            I want to grow old with you while still staying kids together.
+          </div>
+          <div class="chip-row">
+            <div class="chip">4 months official</div>
+            <div class="chip">2.5 years in the heart</div>
+            <div class="chip">future: same, but older & still dumb in love</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="openTreeBtn">OPEN OUR LOVE TREE</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('u1').scrollIntoView({behavior:'smooth'})">
+              replay all universes
+            </button>
+          </div>
+        </div>
+        <div class="visual-card">
+          <div class="visual-label">main storyline · highlight reel</div>
+          <div class="real-panel">
+            <div class="real-main-img">
+              <!-- MAIN hero photo of her / both of you -->
+              <img src="main_photo.jpg" alt="her / us">
+              <div class="real-main-caption">You. Me. This timeline.</div>
+            </div>
+            <div class="real-strip">
+              <img src="photo1.jpg" alt="memory 1">
+              <img src="photo2.jpg" alt="memory 2">
+              <img src="photo3.jpg" alt="memory 3">
+              <img src="photo4.jpg" alt="memory 4">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Final Tree Overlay -->
+<div id="finalPanel">
+  <div class="tree-shell">
+    <div class="tree-inner">
+      <div class="tree-header">
+        <div>
+          <div class="tree-pill">
+            <span class="tree-pill-dot"></span>
+            <span>Secret Blue Garden · For Shreyaaa</span>
+          </div>
+          <div class="tree-title">Tree of Little Things</div>
+          <div class="tree-sub">
+            Every leaf holds one tiny reason I’m obsessed with you,  
+            Anukasthaaa. Take your time opening them.
+          </div>
+        </div>
+        <div class="tree-mark">
+          Multiverse anchor: <br/>
+          <strong>one single you.</strong>
+        </div>
+      </div>
+
+      <div class="tree-layout">
+        <div class="tree-graphic">
+          <!-- Tree canopy (🔧 moved down slightly) -->
+          <div class="tree-canopy-circle" style="top:40px; left:18%;"></div>
+          <div class="tree-canopy-circle" style="top:26px; left:50%; transform:translateX(-50%); width:150px; height:150px;"></div>
+          <div class="tree-canopy-circle" style="top:52px; right:16%; width:110px; height:110px;"></div>
+
+          <!-- trunk & base -->
+          <div class="tree-trunk"></div>
+          <div class="tree-base"></div>
+
+          <!-- leaf badges -->
+          <div class="leaf-badge" style="top:18px; left:8%;">“love ya” — the first time</div>
+          <div class="leaf-badge" style="top:70px; right:6%;">cutuuu · pyaruuu</div>
+          <div class="leaf-badge" style="bottom:24px; left:12%;">dates & little gifts</div>
+          <div class="leaf-badge" style="bottom:54px; right:16%;">us × Chintu × blue skies</div>
+        </div>
+
+        <div>
+          <div class="tree-leaves-grid" id="leafGrid">
+            <div class="leaf"><span>The first time you said “love ya” — my whole system crashed in the best way.</span></div>
+            <div class="leaf"><span>The way you call me your cutuuu and pyaruuu. Instant mood fix. Every single time.</span></div>
+            <div class="leaf"><span>How you take care of me, even in tiny ways you probably don’t notice yourself.</span></div>
+            <div class="leaf"><span>Our dates: the phone cover you gave me, the ring I gave you — small things, huge meaning.</span></div>
+            <div class="leaf"><span>Your chaos, your softness, your eyes, your brain, your heart — everything, genuinely.</span></div>
+            <div class="leaf"><span>The way you make me feel chosen, even on days when I don’t feel like much.</span></div>
+            <div class="leaf"><span>How it feels scarily natural to imagine years with you — same us, just older, still kids together.</span></div>
+            <div class="leaf"><span>You, loving blue, loving cats, loving me. That’s the whole aesthetic I want my life to be.</span></div>
+          </div>
+
+          <div class="tree-footer">
+            No matter how many universes exist or how timelines branch,<br/>
+            my favorite storyline will always be: <strong>vinnn & Shreyaaa, in this one.</strong>
+          </div>
+        </div>
+      </div>
+
+      <button class="close-btn" id="closeTreeBtn">CLOSE</button>
+      <div style="clear:both;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Particles
+  function initParticles(canvas) {
+    const ctx = canvas.getContext("2d");
+    let w = canvas.width = canvas.offsetWidth;
+    let h = canvas.height = canvas.offsetHeight;
+    const color = canvas.dataset.color || "rgba(255,255,255,0.8)";
+    const count = 60;
+    const arr = [];
+
+    for (let i=0; i<count; i++) {
+      arr.push({
+        x: Math.random()*w,
+        y: Math.random()*h,
+        r: Math.random()*1.6 + 0.4,
+        vx: (Math.random() - .5) * 0.22,
+        vy: (Math.random() - .5) * 0.22
+      });
+    }
+
+    function loop() {
+      ctx.clearRect(0,0,w,h);
+      ctx.fillStyle = color;
+      arr.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fill();
+      });
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    window.addEventListener("resize", () => {
+      w = canvas.width = canvas.offsetWidth;
+      h = canvas.height = canvas.offsetHeight;
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    // Particles
+    document.querySelectorAll("canvas.particles").forEach(initParticles);
+
+    const scroller = document.getElementById("scroller");
+    const dots = Array.from(document.querySelectorAll(".rail-dot"));
+    const railProgress = document.getElementById("railProgress");
+    const intro = document.getElementById("intro");
+    const startBtn = document.getElementById("startBtn");
+    const bg = document.getElementById("bgMusic");
+
+    // Scroll navigation buttons
+    document.getElementById("toU2").addEventListener("click", () => {
+      document.getElementById("u2").scrollIntoView({behavior:"smooth"});
+    });
+    document.getElementById("toU3").addEventListener("click", () => {
+      document.getElementById("u3").scrollIntoView({behavior:"smooth"});
+    });
+    document.getElementById("toU4").addEventListener("click", () => {
+      document.getElementById("u4").scrollIntoView({behavior:"smooth"});
+    });
+    document.getElementById("toU5").addEventListener("click", () => {
+      document.getElementById("u5").scrollIntoView({behavior:"smooth"});
+    });
+
+    // Scroll progress & active dot
+    scroller.addEventListener("scroll", () => {
+      const total = scroller.scrollHeight - scroller.clientHeight;
+      const y = scroller.scrollTop;
+      const progress = total > 0 ? (y / total) : 0;
+      railProgress.style.height = (progress * 100) + "%";
+
+      const vh = window.innerHeight;
+      const idx = Math.round(y / vh);
+      dots.forEach((d,i) => d.classList.toggle("active", i === idx));
+    });
+
+    // Reveal animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add("visible");
+      });
+    }, { threshold:0.35 });
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    // Intro + background music
+    startBtn.addEventListener("click", () => {
+      intro.classList.add("hidden");
+      document.getElementById("u1").scrollIntoView({behavior:"smooth"});
+      if (bg) {
+        bg.loop = true;
+        bg.volume = 0.45;
+        bg.play().catch(err => {
+          console.log("Autoplay blocked:", err);
+        });
+      }
+    });
+
+    // Tree overlay
+    const finalPanel = document.getElementById("finalPanel");
+    const openTreeBtn = document.getElementById("openTreeBtn");
+    const closeTreeBtn = document.getElementById("closeTreeBtn");
+
+    openTreeBtn.addEventListener("click", () => {
+      finalPanel.classList.add("active");
+    });
+    closeTreeBtn.addEventListener("click", () => {
+      finalPanel.classList.remove("active");
+    });
+    finalPanel.addEventListener("click", (e) => {
+      if (e.target === finalPanel) finalPanel.classList.remove("active");
+    });
+
+    // Leaf clicks
+    document.querySelectorAll(".leaf").forEach(leaf => {
+      leaf.addEventListener("click", () => {
+        leaf.classList.toggle("open");
+      });
+    });
+  });
+</script>
+</body>
+</html>
